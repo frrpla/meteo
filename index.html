@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Meteo</title>
+  <meta name="description" content="Meteo di Paolo Ferrando: confronto di più fonti meteo.">
+  <meta name="theme-color" content="#071b3a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Meteo">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100svh; display:grid; place-items:center; padding:24px; background:radial-gradient(circle at 50% 0%, #123b75 0, #071b3a 55%, #041127 100%); color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; text-align:center; }
+    main { width:min(100%,430px); }
+    img { width:132px; height:132px; border-radius:29px; box-shadow:0 18px 45px rgba(0,0,0,.38); }
+    h1 { margin:20px 0 8px; font-size:42px; line-height:1; }
+    p { margin:12px 0; font-size:19px; line-height:1.45; }
+    .small { font-size:16px; color:#d7e7ff; }
+    .button { display:block; width:100%; margin:24px 0 14px; padding:17px 20px; border:0; border-radius:16px; background:#ffd23f; color:#071b3a; font:inherit; font-size:20px; font-weight:800; text-decoration:none; cursor:pointer; }
+    a { color:#ffe27a; }
+    #whatsapp, #copyLink, #copyStatus, #gpsStatus, #linkFallback { display:none; }
+    #linkFallback { width:100%; margin:10px 0; padding:12px; border-radius:10px; border:1px solid #7fa6d9; font-size:15px; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="icon.png" alt="Icona Meteo">
+    <h1>Meteo</h1>
+    <p><strong>Aggiungi Meteo alla Home, così accedi da lì.</strong></p>
+    <p id="iphone">Su iPhone tocca <strong>Condividi → Aggiungi alla schermata Home → Aggiungi</strong>.</p>
+    <p id="whatsapp">Sei dentro WhatsApp: copia il link, apri <strong>Safari</strong> con l’icona della bussola e incollalo in alto. Poi tocca <strong>Condividi → Aggiungi alla schermata Home → Aggiungi</strong>.</p>
+    <button class="button" id="copyLink" type="button">Copia link per Safari</button>
+    <p class="small" id="copyStatus" role="status"></p>
+    <input id="linkFallback" type="text" readonly aria-label="Link Meteo da copiare">
+    <p class="small">Se hai Android e vuoi l’app, richiedila tramite mail a <a href="mailto:frrpla80@gmail.com?subject=Richiesta%20app%20Android%20Meteo">frrpla80@gmail.com</a>.</p>
+    <button class="button" id="gps" type="button">Usa la mia posizione (GPS)</button>
+    <p class="small" id="gpsStatus" role="status"></p>
+    <a class="button" href="https://muse.ai/s/meteo-jf7rj2vamxfxt/Y-h_06U80v7oTrp7yBTnUlW5H2j_puHCOyn41bjGj_4">Continua senza GPS</a>
+  </main>
+  <script>
+    const appUrl = "https://muse.ai/s/meteo-jf7rj2vamxfxt/Y-h_06U80v7oTrp7yBTnUlW5H2j_puHCOyn41bjGj_4";
+    document.getElementById("gps").addEventListener("click", () => {
+      const status = document.getElementById("gpsStatus");
+      status.style.display = "block";
+      if (!navigator.geolocation) {
+        status.textContent = "GPS non disponibile in questo browser. Tocca Continua senza GPS e cerca la città.";
+        return;
+      }
+      status.textContent = "Cerco la posizione…";
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude.toFixed(5);
+          const lon = position.coords.longitude.toFixed(5);
+          location.href = appUrl + "?lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon);
+        },
+        () => {
+          status.textContent = "Posizione non ottenuta. Tocca Continua senza GPS e cerca la città o il CAP.";
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+      );
+    });
+    if (/WhatsApp/i.test(navigator.userAgent)) {
+      document.getElementById("whatsapp").style.display = "block";
+      document.getElementById("copyLink").style.display = "block";
+      document.getElementById("iphone").style.display = "none";
+    }
+    document.getElementById("copyLink").addEventListener("click", async () => {
+      const pageUrl = location.origin + location.pathname;
+      const status = document.getElementById("copyStatus");
+      const fallback = document.getElementById("linkFallback");
+      status.style.display = "block";
+      try {
+        await navigator.clipboard.writeText(pageUrl);
+        status.textContent = "Link copiato. Ora tocca l’icona bussola/Safari e incollalo in alto.";
+        fallback.style.display = "none";
+      } catch {
+        fallback.value = pageUrl;
+        fallback.style.display = "block";
+        fallback.focus();
+        fallback.select();
+        fallback.setSelectionRange(0, pageUrl.length);
+        const copied = document.execCommand("copy");
+        status.textContent = copied
+          ? "Link copiato. Ora tocca l’icona bussola/Safari e incollalo in alto."
+          : "Tieni premuto sul link qui sopra e tocca Copia, poi aprilo in Safari.";
+      }
+    });
+  </script>
+</body>
+</html>
