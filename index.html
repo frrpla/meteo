@@ -501,15 +501,29 @@ function showHome(){document.body.className="";bgHTML();
  "<p class='small muted'>© Meteo — di Paolo Ferrando. Tutti i diritti riservati.</p></div>";
  $("#cont").onclick=function(e){e.preventDefault();LS.set("homeSeen",true);
   if(!S.mode)showModeChoice();else if(LS.get("guideRead",false))render();else showGuide()}}
-function showSafari(){document.body.className="";bgHTML();var link="https://frrpla.github.io/meteo/";
- $("#root").innerHTML="<div class=screen><img src='Icona%20originale%20Meteo.png' alt=Meteo><h1>Meteo</h1>"+
- "<p><b>Apri in Safari</b></p><p>Da WhatsApp non si può aggiungere Meteo alla Home. Tocca l'icona bussola/Safari se la vedi, oppure i tre puntini → <b>Apri in Safari</b>. Se non c'è, copia questo link e incollalo nella barra di Safari:</p>"+
- "<input class=linkbox id=link readonly value='"+link+"'><p><button id=copy style='width:100%'>Copia link</button></p>"+
- "<p class='small muted' id=copied></p><p><a href='#' id=cont>Continua qui</a></p></div>";
- $("#link").onclick=function(){this.select()};
- $("#copy").onclick=function(){var done=function(){$("#copied").textContent="Copiato ✓"};
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(done,function(){$("#link").select();document.execCommand&&document.execCommand("copy");done()});
-  else{$("#link").select();document.execCommand&&document.execCommand("copy");done()}};
+function showSafari(){document.body.className="";bgHTML();var link="https://frrpla.github.io/meteo/";/* Meteo WhatsApp Home v4 */
+ $("#root").innerHTML="<div class=screen style='padding:10px 16px'><img src='Icona%20originale%20Meteo.png' alt=Meteo style='width:56px;height:56px'><h1 style='margin:4px 0'>Meteo</h1>"+
+ "<p style='margin:3px 0'><b>Salva l'icona Meteo sulla Home</b></p>"+
+ "<p style='margin:5px 0;text-align:left'>1. Tocca i <b>tre puntini in alto a destra</b> nella finestra WhatsApp<br>"+
+ "2. Tocca <b>Apri in Safari</b> (oppure l'icona bussola Safari, se la vedi)<br>"+
+ "3. In Safari tocca i <b>3 trattini sotto</b> → <b>Condividi</b> → <b>Aggiungi a Home</b> → <b>Aggiungi</b></p>"+
+ "<p class='small muted' style='margin:4px 0'>Se non vedi tre puntini o Apri in Safari: apri Safari e scrivi a mano questo link corto, oppure copialo:</p>"+
+ "<input class=linkbox id=link readonly value='frrpla.github.io/meteo' style='font-size:1.25em;font-weight:700;padding:10px'>"+
+ "<p style='margin:6px 0'><button id=copy style='width:100%'>Copia link</button></p>"+
+ "<p class='small muted' id=copied style='margin:2px 0;min-height:1.2em'></p>"+
+ "<p class='small muted' style='margin:2px 0'>Da WhatsApp non si può aggiungere alla Home: serve Safari.</p>"+
+ "<p style='margin:4px 0'><a href='#' id=cont>Continua qui senza salvare</a></p></div>";
+ var box=$("#link");
+ box.onclick=function(){this.select();try{this.setSelectionRange(0,this.value.length)}catch(e){}};
+ $("#copy").onclick=function(){
+  var ok=function(){$("#copied").textContent="Copiato \u2713 — ora incollalo nella barra di Safari"};
+  var manual=function(){box.focus();box.select();try{box.setSelectionRange(0,box.value.length)}catch(e){}
+   $("#copied").textContent="Link selezionato: tocco lungo sul link \u2192 Copia, poi incollalo in Safari"};
+  var legacy=function(){box.focus();box.select();try{box.setSelectionRange(0,box.value.length)}catch(e){}
+   var done=false;try{done=document.execCommand&&document.execCommand("copy")}catch(e){}
+   if(done)ok();else manual()};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(ok,legacy);
+  else legacy()};
  $("#cont").onclick=function(e){e.preventDefault();
   if(!S.mode)showModeChoice();else if(LS.get("guideRead",false))render();else showGuide()}}
 function resetBackground(){stopTimers();S.gen++;S.ctls.forEach(function(c){try{c.abort()}catch(e){}});S.ctls=[];
