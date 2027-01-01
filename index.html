@@ -17,7 +17,7 @@ input[type=text]{flex:3;padding:12px;border-radius:12px;border:0;background:#f5f
 .card{background:#162e61;border-radius:14px;padding:12px;margin:7px 0}.card2{background:#1f3d7a}
 .place{color:#ff2929;font-size:1.55em;font-weight:800;text-align:center;margin:8px 0 0;overflow-wrap:anywhere}
 .center{text-align:center}.muted{color:#c2d4ed}.small{font-size:.85em}.big{font-size:3.4em;font-weight:800;line-height:1}
-.status{text-align:center;color:#c2d4ed;margin:4px 0 8px}.section{font-size:1.08em;font-weight:800;margin:10px 2px 6px}
+.status{text-align:center;color:#c2d4ed;margin:4px 0 8px;white-space:pre-line}.section{font-size:1.08em;font-weight:800;margin:10px 2px 6px}
 .meter{display:flex;align-items:center;gap:7px;margin:9px 0}.meter b{width:76px;text-align:center}.meter span{min-width:118px;text-align:right;font-weight:700}
 .bar{flex:1;height:14px;background:#0b1f4d;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:#0b1f4d;display:flex;padding:6px;gap:5px;z-index:5}
@@ -49,7 +49,7 @@ input[type=text]{flex:3;padding:12px;border-radius:12px;border:0;background:#f5f
 </style></head><body><div id="bg"></div><div id="root"></div>
 <script>
 "use strict";
-/* Meteo — di Paolo Ferrando. Meteo GitHub copia APK v2 */
+/* Meteo — di Paolo Ferrando. Meteo GitHub copia APK v3 GPS */
 var $=function(s){return document.querySelector(s)},esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var LS={get:function(k,d){try{var v=localStorage.getItem("meteo-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem("meteo-"+k,JSON.stringify(v))}catch(e){}}};
 var FONT_SCALES=[0.8,1,1.25,1.5,1.8];
@@ -411,17 +411,45 @@ function search(q){q=(q||"").trim();if(q.length<2){S.status="Almeno 2 lettere";r
    var k=c.name.toLowerCase()+"|"+c.lat.toFixed(2)+"|"+c.lon.toFixed(2);if(!seen[k]){seen[k]=1;out.push(c)}})});
   if(!out.length){S.status="Nessun luogo trovato";render();return}
   S.choices=out.slice(0,6);S.status="Scegli il luogo";render()})}
-function gps(){if(!navigator.geolocation){S.status="GPS non disponibile: cerca il luogo per nome o CAP.";render();return}
- S.status="Posizione GPS · carico il meteo…";render();
- navigator.geolocation.getCurrentPosition(function(p){var lat=p.coords.latitude,lon=p.coords.longitude;
-  loadWeather({name:"Posizione GPS",lat:lat,lon:lon},"Posizione GPS");
-  fetchT("https://nominatim.openstreetmap.org/reverse?lat="+lat+"&lon="+lon+"&format=json&addressdetails=1",8000)
-  .then(function(j){var a=j.address||{},name=a.city||a.town||a.village||a.municipality;
-   if(name&&S.place&&S.place.name==="Posizione GPS"){S.place.name=name;render()}}).catch(function(){})},
- function(err){S.status=err&&err.code===1?
-  "Permesso posizione negato. In Safari tocca aA → Impostazioni sito web → Posizione → Consenti, poi ricarica e tocca GPS. Oppure cerca per nome o CAP.":
-  "GPS lento: cerca il luogo per nome o CAP.";render()},
- {enableHighAccuracy:false,timeout:20000,maximumAge:300000})}
+function gpsOk(p){var lat=p.coords.latitude,lon=p.coords.longitude;
+ loadWeather({name:"Posizione GPS",lat:lat,lon:lon},"Posizione GPS");
+ fetchT("https://nominatim.openstreetmap.org/reverse?lat="+lat+"&lon="+lon+"&format=json&addressdetails=1",8000)
+ .then(function(j){var a=j.address||{},name=a.city||a.town||a.village||a.municipality;
+  if(name&&S.place&&S.place.name==="Posizione GPS"){S.place.name=name;render()}}).catch(function(){})}
+function gpsErr(err,retried){
+ var code=err&&err.code,standalone=window.navigator.standalone||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);
+ if((code===2||code===3)&&!retried){
+  S.status="GPS lento, riprovo a bassa precisione…";render();
+  var done=false,wid=navigator.geolocation.watchPosition(
+   function(p){if(done)return;done=true;navigator.geolocation.clearWatch(wid);gpsOk(p)},
+   function(e){if(done)return;done=true;navigator.geolocation.clearWatch(wid);gpsErr(e,true)},
+   {enableHighAccuracy:false,timeout:15000,maximumAge:600000});
+  setTimeout(function(){if(!done){done=true;navigator.geolocation.clearWatch(wid);
+   S.status="GPS non risponde (tempo scaduto). Esci all'aperto o vicino a una finestra e tocca GPS, oppure cerca per nome o CAP.";render()}},16000);
+  return}
+ if(code===1){
+  S.status="Permesso posizione negato da iPhone (errore 1): Safari non ha mostrato la richiesta, quindi un blocco è già attivo. «Chiedi» non basta se il blocco è a monte. Controlla in quest'ordine:\n"+
+  "1) Impostazioni → Privacy e sicurezza → Localizzazione: interruttore generale acceso.\n"+
+  "2) Nella stessa schermata tocca «Siti web Safari»: scegli «Chiedi» oppure «Durante l'uso» (mai «Mai»).\n"+
+  "3) Torna in Safari su questa pagina: tocca aA → Impostazioni sito web → Posizione → «Consenti» (non «Chiedi», non «Nega»), poi ricarica la pagina e tocca GPS.\n"+
+  (standalone?"4) Stai usando l'icona Home: il permesso dell'icona è separato da Safari. Fai prima i punti 1-3 in Safari e prova GPS lì; se in Safari va e dall'icona no, elimina l'icona Meteo e aggiungila di nuovo alla Home.\n":"")+
+  "Se è tutto così e resta negato: Impostazioni → Tempo di utilizzo → Restrizioni contenuti e privacy → Servizi di localizzazione → Consenti modifiche. Oppure cerca per nome o CAP, che funziona.";
+ }else if(code===2){
+  S.status="Posizione non disponibile (errore 2): iPhone non riesce a localizzarti. Esci all'aperto, attiva Wi-Fi e tocca GPS, oppure cerca per nome o CAP.";
+ }else if(code===3){
+  S.status="GPS lento (errore 3, tempo scaduto anche al ripiego). Riprova all'aperto o cerca per nome o CAP.";
+ }else{
+  S.status="GPS non riuscito. Riprova o cerca per nome o CAP.";
+ }
+ render()}
+function gps(){
+ if(!window.isSecureContext){S.status="GPS bloccato: pagina non sicura (serve https). Apri https://frrpla.github.io/meteo/ oppure cerca per nome o CAP.";render();return}
+ if(!navigator.geolocation){S.status="GPS non disponibile su questo browser: cerca il luogo per nome o CAP.";render();return}
+ /* Chiamata immediata nel gesto del tocco, prima di ridisegnare la pagina:
+    in Safari iOS la richiesta Consenti deve partire dal tocco diretto. */
+ navigator.geolocation.getCurrentPosition(gpsOk,function(e){gpsErr(e,false)},
+  {enableHighAccuracy:false,timeout:20000,maximumAge:300000});
+ S.status="Posizione GPS · se Safari chiede, tocca Consenti…";render()}
 function bind(){var f=$("#search");if(f)f.onsubmit=function(e){e.preventDefault();search($("#q").value)};
  var g=$("#gps");if(g)g.onclick=gps;
  var am=$("#amin"),ap=$("#aplus");
