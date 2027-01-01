@@ -1,29 +1,249 @@
-<!doctype html>
-<html lang="it">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Meteo</title>
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Meteo">
+<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meteo</title><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Meteo">
 <meta name="theme-color" content="#0b2447">
 <link rel="apple-touch-icon" href="Icona%20originale%20Meteo.png">
 <link rel="icon" type="image/png" href="Icona%20originale%20Meteo.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100svh;background:#0b2447;color:#fff;font-family:-apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}main{max-width:420px;width:100%}img{width:72px;height:72px;border-radius:18px}h1{margin:10px 0 6px;font-size:36px;color:#ffd23f}p{font-size:17px;line-height:1.45;margin:8px 0}a.open{display:block;margin:18px 0;padding:16px;border-radius:14px;background:#1f7ae0;color:#fff;font-size:19px;font-weight:700;text-decoration:none}a{color:#9fd0ff}.small{font-size:14px;color:#c7d8ee}
-</style>
-</head>
-<body>
-<main>
-<img src="Icona%20originale%20Meteo.png" alt="Meteo">
-<h1>Meteo</h1>
-<p><b>Aggiungi Meteo alla Home, così accedi da lì.</b></p>
-<p>1. Tocca i <b>3 trattini</b> sotto<br>2. Tocca <b>Condividi</b><br>3. Tocca <b>Aggiungi a Home</b><br>4. Tocca <b>Aggiungi</b></p>
-<a class="open" href="https://muse.ai/s/meteo-jf7rj2vamxfxt/Y-h_06U80v7oTrp7yBTnUlW5H2j_puHCOyn41bjGj_4">Apri Meteo</a>
-<p class="small">Se hai Android e vuoi l'app, richiedila tramite mail a <a href="mailto:frrpla80@gmail.com">frrpla80@gmail.com</a>.</p>
-<p class="small">© Meteo — di Paolo Ferrando. Tutti i diritti riservati.</p>
-</main>
-<script>(function(){var app='https://muse.ai/s/meteo-jf7rj2vamxfxt/Y-h_06U80v7oTrp7yBTnUlW5H2j_puHCOyn41bjGj_4';try{if(window.navigator.standalone||window.matchMedia('(display-mode: standalone)').matches||location.search.indexOf('home=1')>-1||localStorage.getItem('meteo-vista')){location.replace(app);return;}localStorage.setItem('meteo-vista','1');}catch(e){}})();</script>
-</body>
-</html>
+*{box-sizing:border-box}html,body{margin:0;background:#0b2447;color:#fff;font-family:-apple-system,system-ui,sans-serif}
+body{min-height:100svh}#app{max-width:760px;margin:0 auto;padding:10px 12px 84px;font-size:calc(16px*var(--fs,1))}
+header{display:flex;align-items:center;gap:8px}header h1{flex:1;text-align:center;color:#ffd23f;margin:4px 0;font-size:1.9em}
+button{border:0;border-radius:12px;background:#1f7ae0;color:#fff;padding:11px 14px;font-size:1em;cursor:pointer}
+button.ghost{background:#173a68}button:disabled{opacity:.55}.row{display:flex;gap:8px}.row>*{flex:1}
+input[type=text]{flex:3;padding:12px;border-radius:12px;border:0;background:#eaf4ff;color:#10233f;font-size:1em;min-width:0}
+.card{background:#12325e;border-radius:16px;padding:14px;margin:10px 0}.place{color:#ff5a5a;font-size:1.7em;font-weight:800;text-align:center;margin:8px 0 2px}
+.center{text-align:center}.muted{color:#c7d8ee}.small{font-size:.85em}.big{font-size:2.6em;font-weight:800}
+.bar{height:10px;background:#0b2447;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#35c759}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#081c38;display:flex;padding:8px;gap:6px;z-index:5}
+.tabs button{flex:1;background:#173a68;padding:12px 2px}.tabs button.on{background:#1f7ae0;font-weight:700}
+.screen{max-width:460px;margin:0 auto;padding:18px;text-align:center;min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.screen img{width:72px;height:72px;border-radius:18px;margin:0 auto}.screen h1{color:#ffd23f;margin:8px 0}
+.screen p{line-height:1.45;margin:7px 0}.linkbox{width:100%;padding:12px;border-radius:12px;border:0;background:#eaf4ff;color:#10233f;text-align:center}
+.guide{text-align:left}.guide label{display:block;background:#12325e;border-radius:12px;padding:12px;margin:8px 0}
+table{width:100%;border-collapse:collapse}td,th{padding:7px 4px;border-bottom:1px solid #1d4474;text-align:left}
+.mapwrap{position:relative;overflow:hidden;border-radius:14px;background:#0a1f3d;height:340px}
+.mapwrap .tiles{position:absolute;left:50%;top:50%;width:768px;height:768px;transform:translate(-50%,-50%)}
+.mapwrap img.tile{position:absolute;width:256px;height:256px}.dot{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:red;border:2px solid #fff;z-index:3}
+.frames{display:flex;flex-wrap:wrap;gap:5px}.frames button{padding:7px 9px;background:#173a68}.frames button.on{background:#1f7ae0}
+.scale{height:12px;border-radius:6px;background:linear-gradient(90deg,#7fd4ff,#35c759,#ffd23f,#ff7a1a,#ff2d2d)}
+body.dinamica{background:linear-gradient(180deg,#0b2447,#155e8a,#0b2447);background-size:100% 220%;animation:drift 14s ease-in-out infinite alternate}
+body.dinamica.rain{background:linear-gradient(180deg,#10233f,#1d4474,#10233f);background-size:100% 220%}
+@keyframes drift{from{background-position:50% 0}to{background-position:50% 100%}}
+body.testo .card{background:transparent;border:1px solid #1d4474}a{color:#9fd0ff}.err{color:#ffb3b3}
+</style></head><body>
+<div id="root"></div>
+<script>
+"use strict";
+/* Meteo — di Paolo Ferrando. Meteo GitHub · ricerca diretta */
+var $=function(s){return document.querySelector(s)},esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var LS={get:function(k,d){try{var v=localStorage.getItem("meteo-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem("meteo-"+k,JSON.stringify(v))}catch(e){}}};
+var S={mode:LS.get("mode","dinamica"),fs:LS.get("fs",1),place:null,sources:[],times:[],wave:null,tab:"ora",hour:0,day:0,radar:null,frame:2,sat:0,timers:[],status:"Inserisci un luogo oppure tocca GPS",choices:[]};
+var MODELS=[["ECMWF IFS (Europa)",1.30,"ecmwf_ifs025"],["DWD ICON (Germania)",1.20,"icon_seamless"],["NOAA GFS (USA)",1.00,"gfs_seamless"],["Météo-France ARPEGE/AROME",0.90,"meteofrance_seamless"],["AROME (Météo-France HD)",1.15,"meteofrance_arome_france_hd"],["UK Met Office",1.00,"ukmo_seamless"],["JMA (Giappone)",0.80,"jma_seamless"],["GEM (Canada)",0.80,"gem_seamless"]];
+var ARPAE=["ItaliaMeteo ARPAE ICON-2I",1.25,"italia_meteo_arpae_icon_2i"];
+function cat(code,precip){if(code==null)return"nuvoloso";code=+code;if(code===0)return"sereno";if(code<=3)return code===1?"poco nuvoloso":"nuvoloso";if(code===45||code===48)return"nebbia";if(code>=51&&code<=57)return"pioviggine";if(code>=61&&code<=67)return code>=65?"pioggia forte":"pioggia";if(code>=71&&code<=77||code===85||code===86)return"neve";if(code>=80&&code<=82)return"rovesci";if(code>=95)return"temporale";return"nuvoloso"}
+function compass(d){if(d==null)return"";return["nord","nord-est","est","sud-est","sud","sud-ovest","ovest","nord-ovest"][Math.round(d/45)%8]}
+function median(a){if(!a.length)return null;a=a.slice().sort(function(x,y){return x-y});var m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
+function twm(pairs){var c=pairs.filter(function(p){return p[0]!=null&&isFinite(p[0])});if(!c.length)return null;if(c.length>=5)c=c.slice().sort(function(a,b){return a[0]-b[0]}).slice(1,-1);var w=0,s=0;c.forEach(function(p){w+=p[1];s+=p[0]*p[1]});return s/w}
+function fetchT(url,ms){var ctl=("AbortController" in window)?new AbortController():null,t=ctl?setTimeout(function(){ctl.abort()},ms||12000):null;
+ return fetch(url,ctl?{signal:ctl.signal}:{}).then(function(r){if(t)clearTimeout(t);if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).catch(function(e){if(t)clearTimeout(t);throw e})}
+function agg(idx){var votes={},counts={},temps=[],wt=[],wp=[],probs=[],winds=[],wx=0,wy=0,ww=0,rain=0,tw=0,used=0;
+ S.sources.forEach(function(src){var r=src.rows[idx];if(!r)return;used++;tw+=src.weight;var c=r.cat;votes[c]=(votes[c]||0)+src.weight;counts[c]=(counts[c]||0)+1;
+  if(r.temp!=null){temps.push(r.temp);wt.push([r.temp,src.weight])}
+  if(r.precip!=null){wp.push([r.precip,src.weight]);if(r.precip>0.1)rain+=src.weight}else if(["pioggia","pioggia forte","temporale","neve"].indexOf(c)>-1)rain+=src.weight;
+  if(r.prob!=null)probs.push([r.prob,src.weight]);if(r.wind!=null)winds.push(r.wind);
+  if(r.wdir!=null){var rad=r.wdir*Math.PI/180;wx+=Math.sin(rad)*src.weight;wy+=Math.cos(rad)*src.weight;ww+=src.weight}});
+ if(!used)return null;var wc=Object.keys(votes).sort(function(a,b){return votes[b]-votes[a]})[0];
+ var mc=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a]||votes[b]-votes[a]})[0];
+ var agree=Math.round(100*votes[wc]/tw),share=100*rain/tw,declared=probs.length?twm(probs):null;
+ var rp=declared==null?share:.5*share+.5*declared;
+ return{cat:wc,mode:mc,modeCount:counts[mc],used:used,agree:agree,temp:median(temps),tempW:twm(wt),
+  tmin:temps.length?Math.min.apply(null,temps):null,tmax:temps.length?Math.max.apply(null,temps):null,
+  precip:twm(wp),rainProb:Math.max(0,Math.min(100,Math.round(rp))),wind:median(winds),
+  wdir:ww?(Math.atan2(wx,wy)*180/Math.PI+360)%360:null}}
+function fmt(v,d,u){return v==null?"—":v.toFixed(d==null?0:d).replace(".",",")+(u||"")}
+function waveAt(idx){if(!S.wave||!S.wave.times)return null;var t=S.times[idx],best=null,bd=1e18;
+ S.wave.times.forEach(function(wt,i){var d=Math.abs(new Date(wt)-new Date(t));if(d<bd){bd=d;best=i}});
+ if(best==null||S.wave.h[best]==null)return null;return{h:S.wave.h[best],dir:S.wave.dir[best],per:S.wave.per[best]}}
+function summaryHTML(a,idx){if(!a)return"<p class=err>Dati non disponibili per quest'ora.</p>";var w=waveAt(idx);
+ return "<div class=center><div class=big>"+fmt(a.temp,0," °C")+"</div><b>"+esc(a.cat)+"</b>"+
+ "<p>Moda: <b>"+esc(a.mode)+"</b> "+a.modeCount+"/"+a.used+" · Risultato pesato: <b>"+esc(a.cat)+"</b> "+a.agree+"%</p>"+
+ "<p>Temperatura "+fmt(a.tempW,1," °C")+" (modelli "+fmt(a.tmin,1,"")+"–"+fmt(a.tmax,1," °C")+") · Pioggia "+fmt(a.precip,1," mm")+" · Probabilità pioggia "+a.rainProb+"%</p>"+
+ "<p>Vento "+fmt(a.wind,0," km/h")+" da "+esc(compass(a.wdir))+"</p>"+
+ "<div class=bar><i style='width:"+a.agree+"%'></i></div><p class='small muted'>Accordo fonti "+a.agree+"%</p>"+
+ (w?"<p>🌊 Onda: "+fmt(w.h,1," m")+" da "+esc(compass(w.dir))+" · periodo "+fmt(w.per,0," s")+"</p>":"")+"</div>"}
+function nowIdx(){var now=Date.now(),best=0,bd=1e18;S.times.forEach(function(t,i){var d=Math.abs(new Date(t)-now);if(d<bd){bd=d;best=i}});return best}
+function stopTimers(){S.timers.forEach(clearInterval);S.timers=[]}
+function render(){stopTimers();var a0=S.place?agg(nowIdx()):null;
+ document.body.className=S.mode+(a0&&/piogg|rovesci|temporale/.test(a0.cat)?" rain":"");
+ document.documentElement.style.setProperty("--fs",S.fs);
+ var h="<div id=app><header><button class=ghost id=amin>A−</button><h1>Meteo</h1><button class=ghost id=guide>? Guida</button><button class=ghost id=aplus>A+</button></header>"+
+ "<form id=search class=row><input type=text id=q placeholder='Città o CAP' autocomplete=off><button type=submit>Cerca</button><button type=button id=gps>GPS</button></form>"+
+ "<p class='center muted small'>Meteo GitHub · ricerca diretta</p><p class=center id=status>"+esc(S.status)+"</p>";
+ if(S.choices.length){h+="<div class=card>"+S.choices.map(function(c,i){return "<p><button class=ghost data-choice="+i+" style='width:100%;text-align:left'>"+esc(c.label)+"</button></p>"}).join("")+"</div>"}
+ if(S.place){h+="<div class=place>"+esc(S.place.name)+"</div><p class='center muted'>"+esc(S.place.kind||"Ricerca manuale")+" · "+S.sources.length+" fonti/modelli</p>";
+  var idx=nowIdx();
+  if(S.tab==="ora")h+="<div class=card>"+summaryHTML(agg(idx),idx)+"</div>";
+  else if(S.tab==="24"){var i2=Math.min(S.times.length-1,idx+S.hour);h+="<div class=card><div class=row><button class=ghost id=hminus>−</button><button class=ghost>"+(S.hour===0?"Ora":"Tra "+S.hour+" ore")+" · "+esc((S.times[i2]||"").slice(11,16))+"</button><button class=ghost id=hplus>+</button></div>"+summaryHTML(agg(i2),i2)+"</div>"}
+  else if(S.tab==="7"){h+=daysHTML()}
+  else if(S.tab==="fonti"){h+="<div class=card><table><tr><th>Fonte</th><th>Meteo</th><th>Temp.</th><th>Pioggia</th></tr>"+
+   S.sources.map(function(src){var r=src.rows[idx]||{};return "<tr><td>"+esc(src.name)+"</td><td>"+esc(r.cat||"—")+"</td><td>"+fmt(r.temp,1," °C")+"</td><td>"+fmt(r.precip,1," mm")+"</td></tr>"}).join("")+
+   "</table><p class='small muted'>"+S.sources.length+" su 10 fonti disponibili.</p></div>"}
+  else if(S.tab==="cartina")h+=mapHTML();
+ }else h+="<div class=card center><p>Inserisci un luogo oppure tocca GPS.</p></div>";
+ h+="<p class='center small muted'>© Meteo — di Paolo Ferrando. Tutti i diritti riservati.<br>Contatto <a href='mailto:frrpla80@gmail.com'>frrpla80@gmail.com</a><br>"+
+ "Dati: Open-Meteo (CC BY 4.0), ECMWF, DWD ICON, ItaliaMeteo ARPAE, NOAA GFS, Météo-France, UK Met Office, JMA, GEM, MET Norway (CC BY 4.0). Radar RainViewer. Mappa © OpenStreetMap contributors. Satellite EUMETSAT Meteosat GeoColour, NASA Black Marble.</p></div>"+
+ "<nav class=tabs>"+[["ora","Ora"],["cartina","Cartina"],["24","24 ore"],["7","7 giorni"],["fonti","Fonti"]].map(function(t){
+  return "<button data-tab='"+t[0]+"' class='"+(S.tab===t[0]?"on":"")+"'>"+t[1]+"</button>"}).join("")+"</nav>";
+ $("#root").innerHTML=h;bind();
+ if(S.tab==="cartina"&&S.place)startMap()}
+function daysHTML(){var days={};S.times.forEach(function(t,i){var d=t.slice(0,10);(days[d]=days[d]||[]).push(i)});
+ var keys=Object.keys(days).slice(0,7);if(S.day>=keys.length)S.day=0;var k=keys[S.day],idxs=days[k];
+ var temps=[],prec=0,probs=[],cats={};idxs.forEach(function(i){var a=agg(i);if(!a)return;if(a.temp!=null)temps.push(a.temp);
+  if(a.precip!=null)prec+=a.precip;probs.push(a.rainProb);cats[a.cat]=(cats[a.cat]||0)+1});
+ var top=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]})[0]||"—",w=waveAt(idxs[Math.floor(idxs.length/2)]||0);
+ return "<div class=card><div class=row><button class=ghost id=dminus>−</button><button class=ghost>"+esc(k.split("-").reverse().join("/"))+"</button><button class=ghost id=dplus>+</button></div>"+
+ "<div class=center><p><b>"+esc(top)+"</b></p><p>Min "+fmt(temps.length?Math.min.apply(null,temps):null,0," °C")+" · Max "+fmt(temps.length?Math.max.apply(null,temps):null,0," °C")+"</p>"+
+ "<p>Pioggia "+fmt(prec,1," mm")+" · Probabilità "+fmt(probs.length?Math.max.apply(null,probs):null,0,"%")+"</p>"+
+ (w?"<p>🌊 Onda: "+fmt(w.h,1," m")+" da "+esc(compass(w.dir))+"</p>":"")+"</div></div>"}
+function tileXY(lat,lon,z){var n=Math.pow(2,z),x=(lon+180)/360*n,y=(1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*n;return[x,y]}
+function mapHTML(){var labels=["−2h","−1h","ORA","+1h","+2h","+3h","+4h","+5h","+6h","+7h","+8h"];
+ return "<div class=card><h3>Radar pioggia</h3><div class=mapwrap id=radar></div>"+
+ "<p class='small muted'>Scala pioggia debole → forte</p><div class=scale></div>"+
+ "<div class=frames style='margin-top:8px'><button id=play>▶ Play</button>"+labels.map(function(l,i){
+  return "<button data-frame="+i+" class='"+(S.frame===i?"on":"")+"'>"+l+(i>2?" stima":"")+"</button>"}).join("")+"</div>"+
+ "<p class='small muted' id=radarinfo>Carico radar… Le ore future sono una stima dal movimento delle celle.</p></div>"+
+ "<div class=card><h3>Satellite nuvole Meteosat</h3><div class=mapwrap id=sat></div>"+
+ "<p class='small muted'>Poche nuvole → molte nuvole. Segno rosso: luogo, fermo.</p><div class=scale></div>"+
+ "<div class=frames style='margin-top:8px'><button id=satplay>▶ Play</button>"+["Adesso","+1h","+2h","+3h","+4h"].map(function(l,i){
+  return "<button data-sat="+i+" class='"+(S.sat===i?"on":"")+"'>"+l+(i?" stima":"")+"</button>"}).join("")+"</div></div>"}
+function drawTiles(el,overlayUrl,shift){if(!el)return;var z=7,xy=tileXY(S.place.lat,S.place.lon,z),cx=Math.floor(xy[0]),cy=Math.floor(xy[1]);
+ var fx=(xy[0]-cx-.5)*256,fy=(xy[1]-cy-.5)*256,h="<div class=tiles style='transform:translate(calc(-50% - "+fx+"px),calc(-50% - "+fy+"px))'>";
+ for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){var x=cx+dx,y=cy+dy;
+  h+="<img class=tile style='left:"+((dx+1)*256)+"px;top:"+((dy+1)*256)+"px' src='https://tile.openstreetmap.org/"+z+"/"+x+"/"+y+".png' alt=''>";
+  if(overlayUrl)h+="<img class=tile style='left:"+((dx+1)*256+(shift||0))+"px;top:"+((dy+1)*256)+"px;opacity:.75' src='"+overlayUrl.replace("{z}",z).replace("{x}",x).replace("{y}",y)+"' alt=''>"}
+ el.innerHTML=h+"</div><div class=dot></div>"}
+function startMap(){var satUrl="https://view.eumetsat.int/geoserver/wms?service=WMS&request=GetMap&layers=mtg_fd:rgb_geocolour&styles=&format=image/jpeg&transparent=false&version=1.1.1&width=768&height=768&srs=EPSG:4326&bbox="+
+  (S.place.lon-4)+","+(S.place.lat-3)+","+(S.place.lon+4)+","+(S.place.lat+3);
+ var satEl=$("#sat");if(satEl)satEl.innerHTML="<img src='"+satUrl+"' style='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:translateX("+(S.sat*14)+"px)' alt='Satellite nuvole'><div class=dot></div>";
+ fetchT("https://api.rainviewer.com/public/weather-maps.json",10000).then(function(j){S.radar=j;drawRadar()})
+ .catch(function(){var e=$("#radarinfo");if(e)e.textContent="Radar non disponibile adesso.";drawTiles($("#radar"),null)});
+ var p=$("#play");if(p)p.onclick=function(){S.timers.push(setInterval(function(){S.frame=(S.frame+1)%11;drawRadar();
+  document.querySelectorAll("[data-frame]").forEach(function(b){b.className=+b.dataset.frame===S.frame?"on":""})},900))};
+ var sp=$("#satplay");if(sp)sp.onclick=function(){S.timers.push(setInterval(function(){S.sat=(S.sat+1)%5;render()},1100))};
+ document.querySelectorAll("[data-frame]").forEach(function(b){b.onclick=function(){S.frame=+b.dataset.frame;render()}});
+ document.querySelectorAll("[data-sat]").forEach(function(b){b.onclick=function(){S.sat=+b.dataset.sat;render()}})}
+function drawRadar(){if(!S.radar)return;var frames=(S.radar.radar.past||[]).concat(S.radar.radar.nowcast||[]);
+ if(!frames.length)return;var target=Date.now()/1000+(S.frame-2)*3600,best=frames[0],bd=1e18;
+ frames.forEach(function(f){var d=Math.abs(f.time-target);if(d<bd){bd=d;best=f}});
+ drawTiles($("#radar"),S.radar.host+best.path+"/256/{z}/{x}/{y}/2/1_1.png",S.frame>4?(S.frame-4)*18:0);
+ var e=$("#radarinfo");if(e)e.textContent="Radar "+new Date(best.time*1000).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})+(S.frame>2?" · stima":"")+" · direzione dal movimento delle celle."}
+function rowsFrom(hourly,suffix){return hourly.time.map(function(t,i){function v(n){var a=hourly[n+suffix]||hourly[n];return a?a[i]:null}
+ var code=v("weather_code"),precip=v("precipitation");
+ return{temp:v("temperature_2m"),precip:precip,prob:v("precipitation_probability"),code:code,
+  cat:cat(code,precip),wind:v("wind_speed_10m"),wdir:v("wind_direction_10m")}})}
+function loadWeather(place,kind){S.place=place;S.place.kind=kind;S.choices=[];S.status="Carico le fonti per "+place.name+"…";render();
+ var vars="temperature_2m,precipitation,precipitation_probability,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m";
+ var base="https://api.open-meteo.com/v1/forecast?latitude="+place.lat+"&longitude="+place.lon+"&hourly="+vars+"&forecast_days=7&timezone=auto";
+ var multi=fetchT(base+"&models="+MODELS.map(function(m){return m[2]}).join(","),15000);
+ var arpae=fetchT(base.replace("precipitation_probability,","")+"&models="+ARPAE[2],15000).catch(function(){return null});
+ var met=fetchT("https://api.met.no/weatherapi/locationforecast/2.0/compact?lat="+place.lat+"&lon="+place.lon,15000).catch(function(){return null});
+ var marine=fetchT("https://marine-api.open-meteo.com/v1/marine?latitude="+place.lat+"&longitude="+place.lon+"&hourly=wave_height,wave_direction,wave_period&forecast_days=7&timezone=auto",12000).catch(function(){return null});
+ return Promise.allSettled([multi,arpae,met,marine]).then(function(res){
+  var sources=[],times=null;
+  if(res[0].status==="fulfilled"){var j=res[0].value;times=j.hourly.time;
+   MODELS.forEach(function(m){var rows=rowsFrom(j.hourly,"_"+m[2]);
+    if(rows.some(function(r){return r.temp!=null}))sources.push({name:m[0],weight:m[1],rows:rows})})}
+  if(res[1].status==="fulfilled"&&res[1].value){var a=res[1].value;if(!times)times=a.hourly.time;
+   var ar=rowsFrom(a.hourly,"_"+ARPAE[2]);if(ar.some(function(r){return r.temp!=null}))sources.push({name:ARPAE[0],weight:ARPAE[1],rows:ar})}
+  if(res[2].status==="fulfilled"&&res[2].value&&times){var byTime={};
+   res[2].value.properties.timeseries.forEach(function(s){byTime[s.time.slice(0,13)]=s});
+   var mr=times.map(function(t){var s=byTime[t.slice(0,13)];if(!s)return{cat:"nuvoloso"};
+    var d=s.data.instant.details,n=s.data.next_1_hours||s.data.next_6_hours||{},sum=n.summary?n.summary.symbol_code:"cloudy";
+    var c=/thunder/.test(sum)?"temporale":/snow|sleet/.test(sum)?"neve":/rain|drizzle/.test(sum)?"pioggia":/fog/.test(sum)?"nebbia":/clearsky|fair/.test(sum)?"sereno":"nuvoloso";
+    return{temp:d.air_temperature,precip:n.details?n.details.precipitation_amount:null,prob:null,cat:c,
+     wind:d.wind_speed!=null?d.wind_speed*3.6:null,wdir:d.wind_from_direction}});
+   if(mr.some(function(r){return r.temp!=null}))sources.push({name:"MET Norway / Yr",weight:1.05,rows:mr})}
+  S.sources=sources;S.times=times||[];
+  if(res[3].status==="fulfilled"&&res[3].value&&res[3].value.hourly){var mh=res[3].value.hourly;
+   S.wave={times:mh.time,h:mh.wave_height,dir:mh.wave_direction,per:mh.wave_period}}else S.wave=null;
+  S.hour=0;S.day=0;S.tab="ora";
+  S.status=sources.length?("Dati caricati · "+sources.length+" fonti"):"Fonti non disponibili adesso, riprova tra poco.";
+  render()})}
+function search(q){q=(q||"").trim();if(!q){S.status="Scrivi una città o un CAP.";render();return}
+ S.status="Cerco «"+q+"»…";S.choices=[];render();var isCap=/^\d{5}$/.test(q);
+ var g=fetchT("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=6&language=it&format=json",10000)
+  .then(function(j){return(j.results||[]).map(function(r){return{name:r.name,label:r.name+(r.admin1?", "+r.admin1:"")+(r.country?", "+r.country:""),lat:r.latitude,lon:r.longitude}})});
+ var nUrl=isCap?"https://nominatim.openstreetmap.org/search?postalcode="+q+"&country=Italia&format=json&limit=6&addressdetails=1"
+  :"https://nominatim.openstreetmap.org/search?q="+encodeURIComponent(q)+"&format=json&limit=6&addressdetails=1";
+ var n=fetchT(nUrl,10000).then(function(j){return j.map(function(r){var a=r.address||{};
+  var name=a.city||a.town||a.village||a.municipality||r.display_name.split(",")[0];
+  return{name:name,label:r.display_name,lat:+r.lat,lon:+r.lon}})});
+ Promise.allSettled([g,n]).then(function(res){var out=[],seen={};
+  res.forEach(function(r){if(r.status==="fulfilled")r.value.forEach(function(c){
+   var k=c.name.toLowerCase()+"|"+c.lat.toFixed(2)+"|"+c.lon.toFixed(2);if(!seen[k]){seen[k]=1;out.push(c)}})});
+  if(!out.length){S.status="Nessun luogo trovato per «"+q+"». Controlla il nome o il CAP e riprova.";render();return}
+  if(out.length===1||isCap){loadWeather(out[0],"Ricerca manuale");return}
+  S.choices=out.slice(0,6);S.status="Scegli il luogo:";render()})}
+function gps(){if(!navigator.geolocation){S.status="GPS non disponibile: cerca per nome o CAP.";render();return}
+ S.status="Cerco la tua posizione…";render();
+ navigator.geolocation.getCurrentPosition(function(p){var lat=p.coords.latitude,lon=p.coords.longitude;
+  fetchT("https://nominatim.openstreetmap.org/reverse?lat="+lat+"&lon="+lon+"&format=json&addressdetails=1",8000)
+  .then(function(j){var a=j.address||{};return a.city||a.town||a.village||a.municipality||"Posizione GPS"})
+  .catch(function(){return"Posizione GPS"})
+  .then(function(name){loadWeather({name:name,lat:lat,lon:lon},"Posizione GPS")})},
+ function(){S.status="Permesso posizione negato. In Safari tocca aA → Impostazioni sito web → Posizione → Consenti, poi ricarica e tocca GPS. Oppure cerca per nome o CAP.";render()},
+ {enableHighAccuracy:false,timeout:12000,maximumAge:300000})}
+function bind(){var f=$("#search");if(f)f.onsubmit=function(e){e.preventDefault();search($("#q").value)};
+ var g=$("#gps");if(g)g.onclick=gps;
+ var am=$("#amin"),ap=$("#aplus");if(am)am.onclick=function(){S.fs=Math.max(.85,S.fs-.1);LS.set("fs",S.fs);render()};
+ if(ap)ap.onclick=function(){S.fs=Math.min(1.4,S.fs+.1);LS.set("fs",S.fs);render()};
+ var gu=$("#guide");if(gu)gu.onclick=function(){showGuide()};
+ document.querySelectorAll("[data-tab]").forEach(function(b){b.onclick=function(){S.tab=b.dataset.tab;render()}});
+ document.querySelectorAll("[data-choice]").forEach(function(b){b.onclick=function(){loadWeather(S.choices[+b.dataset.choice],"Ricerca manuale")}});
+ var hm=$("#hminus"),hp=$("#hplus");if(hm)hm.onclick=function(){S.hour=Math.max(0,S.hour-1);render()};
+ if(hp)hp.onclick=function(){S.hour=Math.min(23,S.hour+1);render()};
+ var dm=$("#dminus"),dp=$("#dplus");if(dm)dm.onclick=function(){S.day=Math.max(0,S.day-1);render()};
+ if(dp)dp.onclick=function(){S.day=Math.min(6,S.day+1);render()}}
+function showGuide(){document.body.className=S.mode;
+ $("#root").innerHTML="<div class=screen><img src='Icona%20originale%20Meteo.png' alt=Meteo><h1>Meteo</h1><div class=guide>"+
+ "<p><b>Guida a Meteo</b> — di Paolo Ferrando. Confronta 10 fonti: la <b>moda</b> è il meteo detto da più fonti, il <b>risultato pesato</b> dà più peso ai modelli più affidabili. L'accordo dice quanto le fonti concordano.</p>"+
+ "<p>Schede: Ora, Cartina con radar e satellite, 24 ore, 7 giorni, Fonti. L'onda compare solo se c'è mare. In background i dati si cancellano e il consumo è zero.</p>"+
+ "<p><b>Cambia modalità</b></p>"+[["testo","Testo"],["fissa","Grafica fissa"],["dinamica","Grafica dinamica"]].map(function(m){
+  return "<label><input type=radio name=mode value="+m[0]+(S.mode===m[0]?" checked":"")+"> "+m[1]+"</label>"}).join("")+
+ "<label><input type=checkbox id=read"+(LS.get("guideRead",false)?" checked":"")+"> Ho letto, non mostrarla più all'avvio</label>"+
+ "<p class='small muted'>Contatto <a href='mailto:frrpla80@gmail.com'>frrpla80@gmail.com</a> · © Meteo — di Paolo Ferrando. Tutti i diritti riservati.</p>"+
+ "<button id=ok style='width:100%'>Ho capito</button></div></div>";
+ $("#ok").onclick=function(){var m=document.querySelector("input[name=mode]:checked");
+  if(m){S.mode=m.value;LS.set("mode",S.mode)}LS.set("guideRead",$("#read").checked);render()}}
+function showHome(){document.body.className=S.mode;
+ $("#root").innerHTML="<div class=screen><img src='Icona%20originale%20Meteo.png' alt=Meteo><h1>Meteo</h1>"+
+ "<p><b>Aggiungi Meteo alla Home, così accedi da lì.</b></p>"+
+ "<p>1. Tocca i <b>3 trattini</b> sotto<br>2. Tocca <b>Condividi</b><br>3. Tocca <b>Aggiungi a Home</b><br>4. Tocca <b>Aggiungi</b></p>"+
+ "<p class='small muted'>Se hai Android e vuoi l'app, richiedila tramite mail a <a href='mailto:frrpla80@gmail.com'>frrpla80@gmail.com</a>.</p>"+
+ "<p><a href='#' id=cont>Ho già aggiunto, continua</a></p>"+
+ "<p class='small muted'>© Meteo — di Paolo Ferrando. Tutti i diritti riservati.</p></div>";
+ $("#cont").onclick=function(e){e.preventDefault();LS.set("homeSeen",true);
+  if(LS.get("guideRead",false))render();else showGuide()}}
+function showSafari(){document.body.className=S.mode;var link="https://frrpla.github.io/meteo/";
+ $("#root").innerHTML="<div class=screen><img src='Icona%20originale%20Meteo.png' alt=Meteo><h1>Meteo</h1>"+
+ "<p><b>Apri in Safari</b></p><p>Da WhatsApp non si può aggiungere Meteo alla Home. Tocca l'icona bussola/Safari se la vedi, oppure i tre puntini → <b>Apri in Safari</b>. Se non c'è, copia questo link e incollalo nella barra di Safari:</p>"+
+ "<input class=linkbox id=link readonly value='"+link+"'><p><button id=copy style='width:100%'>Copia link</button></p>"+
+ "<p class='small muted' id=copied></p><p><a href='#' id=cont>Continua qui</a></p></div>";
+ $("#link").onclick=function(){this.select()};
+ $("#copy").onclick=function(){var done=function(){$("#copied").textContent="Copiato ✓"};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(done,function(){$("#link").select();document.execCommand&&document.execCommand("copy");done()});
+  else{$("#link").select();document.execCommand&&document.execCommand("copy");done()}};
+ $("#cont").onclick=function(e){e.preventDefault();if(LS.get("guideRead",false))render();else showGuide()}}
+document.addEventListener("visibilitychange",function(){if(document.hidden){stopTimers();
+ S.place=null;S.sources=[];S.times=[];S.wave=null;S.choices=[];S.status="Inserisci un luogo oppure tocca GPS"}});
+window.addEventListener("pagehide",function(){stopTimers();S.place=null;S.sources=[];S.times=[];S.wave=null});
+(function init(){var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ var standalone=window.navigator.standalone||window.matchMedia("(display-mode: standalone)").matches;
+ var inApp=/WhatsApp|FBAN|FBAV|Instagram/.test(ua)||(ios&&!/Safari/.test(ua)&&!/CriOS|FxiOS/.test(ua));
+ if(ios&&inApp&&!standalone){showSafari();return}
+ if(ios&&!standalone&&!LS.get("homeSeen",false)){showHome();return}
+ if(!LS.get("guideRead",false)){showGuide();return}
+ render()})();
+</script></body></html>
