@@ -1,132 +1,66 @@
 <!doctype html>
 <html lang="it">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Meteo</title>
-  <meta name="description" content="Meteo di Paolo Ferrando: confronto di più fonti meteo.">
-  <meta name="theme-color" content="#071b3a">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Meteo">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" type="image/png" href="Icona%20originale%20Meteo.png">
-  <link rel="apple-touch-icon" href="Icona%20originale%20Meteo.png">
-  <link rel="manifest" href="manifest.webmanifest">
-  <style>
-    * { box-sizing: border-box; }
-    body { margin:0; min-height:100svh; display:grid; place-items:center; padding:24px; background:#071b3a; color:#fff; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; text-align:center; }
-    main { width:min(100%,430px); }
-    img { width:96px; height:96px; border-radius:29px; box-shadow:0 18px 45px rgba(0,0,0,.38); }
-    h1 { margin:14px 0 6px; font-size:34px; color:#ffd23f; line-height:1; }
-    p { margin:10px 0; font-size:17px; line-height:1.45; }
-    .small { font-size:16px; color:#d7e7ff; }
-    .button { display:block; width:100%; margin:14px 0 10px; padding:14px 18px; border:0; border-radius:12px; background:#33507e; color:#fff; font:inherit; font-size:18px; font-weight:700; text-decoration:none; cursor:pointer; }
-    a { color:#9fc7ff; }
-    #whatsapp, #copyLink, #copyStatus, #gpsStatus, #linkFallback { display:none; }
-    #linkFallback { width:100%; margin:10px 0; padding:12px; border-radius:10px; border:1px solid #7fa6d9; font-size:15px; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meteo</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meteo">
+<meta name="theme-color" content="#0b2447">
+<link rel="apple-touch-icon" href="Icona%20originale%20Meteo.png">
+<link rel="icon" type="image/png" href="Icona%20originale%20Meteo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100svh;background:#0b2447;color:#fff;font-family:-apple-system,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+  main{max-width:420px;width:100%}
+  img{width:120px;height:120px;border-radius:28px}
+  h1{margin:14px 0 8px;font-size:40px;color:#ffd23f}
+  p{font-size:18px;line-height:1.5;margin:10px 0}
+  a{color:#9fd0ff}
+  #consent{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center;padding:20px}
+  .box{background:#12325e;border-radius:16px;padding:20px;max-width:340px;width:100%}
+  .box p{font-size:17px;margin:0 0 14px}
+  label{display:flex;gap:10px;align-items:center;justify-content:center;margin:0 0 16px;font-size:15px}
+  input{width:22px;height:22px}
+  button{width:100%;padding:14px;border:0;border-radius:12px;background:#1f7ae0;color:#fff;font-size:17px}
+</style>
 </head>
 <body>
-  <main id="main" style="display:none">
-    <img src="Icona%20originale%20Meteo.png" alt="Icona Meteo">
-    <h1>Meteo</h1>
-    <p><strong>Aggiungi Meteo alla Home, così accedi da lì.</strong></p>
-    <p id="iphone">Su iPhone tocca <strong>Condividi → Aggiungi alla schermata Home → Aggiungi</strong>.</p>
-    <p id="whatsapp">Sei dentro WhatsApp: copia il link, apri <strong>Safari</strong> con l’icona della bussola e incollalo in alto. Poi tocca <strong>Condividi → Aggiungi alla schermata Home → Aggiungi</strong>.</p>
-    <button class="button" id="copyLink" type="button">Copia link per Safari</button>
-    <p class="small" id="copyStatus" role="status"></p>
-    <input id="linkFallback" type="text" readonly aria-label="Link Meteo da copiare">
-    <p class="small">Se hai Android e vuoi l’app, richiedila tramite mail a <a href="mailto:frrpla80@gmail.com?subject=Richiesta%20app%20Android%20Meteo">frrpla80@gmail.com</a>.</p>
-    <button class="button" id="gps" type="button">Usa la mia posizione (GPS)</button>
-    <p class="small" id="gpsStatus" role="status"></p>
-    <a class="button" href="https://muse.ai/s/meteo-jf7rj2vamxfxt/Y-h_06U80v7oTrp7yBTnUlW5H2j_puHCOyn41bjGj_4">Continua senza GPS</a>
-  </main>
-  <script>
-    const appUrl = "https://muse.ai/s/meteo-jf7rj2vamxfxt/Y-h_06U80v7oTrp7yBTnUlW5H2j_puHCOyn41bjGj_4";
-    const askPosition = () => {
-      const status = document.getElementById("gpsStatus");
-      status.style.display = "block";
-      if (!navigator.geolocation) {
-        status.textContent = "GPS non disponibile in questo browser. Tocca Continua senza GPS e cerca la città.";
-        return;
-      }
-      status.textContent = "Cerco la posizione…";
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const lat = position.coords.latitude.toFixed(5);
-          const lon = position.coords.longitude.toFixed(5);
-          location.href = appUrl + "?lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon) + "#lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon);
-        },
-        (error) => {
-          if (error.code === 1) {
-            status.textContent = "Permesso posizione negato per questo sito. In Safari tocca aA in basso a sinistra → Impostazioni sito web → Posizione → Consenti, poi ricarica e tocca di nuovo Usa la mia posizione. Se non basta: Impostazioni → Privacy e sicurezza → Localizzazione → Safari → Mentre usi l'app.";
-          } else if (!askPosition.retried) {
-            askPosition.retried = true;
-            status.textContent = "Posizione lenta, riprovo…";
-            navigator.geolocation.getCurrentPosition(
-              (position) => {
-                const lat = position.coords.latitude.toFixed(5);
-                const lon = position.coords.longitude.toFixed(5);
-                location.href = appUrl + "?lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon) + "#lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon);
-              },
-              () => { status.textContent = "Posizione non ottenuta. Tocca Continua senza GPS e cerca la città o il CAP."; },
-              { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 }
-            );
-          } else {
-            status.textContent = "Posizione non ottenuta. Tocca Continua senza GPS e cerca la città o il CAP.";
-          }
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
-      );
-    };
-    document.getElementById("gps").addEventListener("click", askPosition);
-    if (new URLSearchParams(location.search).get("auto") === "1") askPosition();
-    if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-      document.getElementById("iphone").style.display = "none";
-    }
-    if (/WhatsApp/i.test(navigator.userAgent)) {
-      document.getElementById("whatsapp").style.display = "block";
-      document.getElementById("copyLink").style.display = "block";
-      document.getElementById("iphone").style.display = "none";
-    }
-    document.getElementById("copyLink").addEventListener("click", async () => {
-      const pageUrl = location.origin + location.pathname;
-      const status = document.getElementById("copyStatus");
-      const fallback = document.getElementById("linkFallback");
-      status.style.display = "block";
-      try {
-        await navigator.clipboard.writeText(pageUrl);
-        status.textContent = "Link copiato. Ora tocca l’icona bussola/Safari e incollalo in alto.";
-        fallback.style.display = "none";
-      } catch {
-        fallback.value = pageUrl;
-        fallback.style.display = "block";
-        fallback.focus();
-        fallback.select();
-        fallback.setSelectionRange(0, pageUrl.length);
-        const copied = document.execCommand("copy");
-        status.textContent = copied
-          ? "Link copiato. Ora tocca l’icona bussola/Safari e incollalo in alto."
-          : "Tieni premuto sul link qui sopra e tocca Copia, poi aprilo in Safari.";
-      }
-    });
-  </script>
-<div id="consent" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:20px;z-index:10">
-  <div style="background:#12325e;color:#fff;border-radius:16px;padding:20px;max-width:340px;width:100%;font-family:-apple-system,system-ui,sans-serif">
-    <p style="margin:0 0 14px;font-size:17px">Permetti di localizzare la posizione?</p>
-    <label style="display:flex;gap:10px;align-items:center;margin:0 0 16px;font-size:15px"><input type="checkbox" id="remember" checked style="width:22px;height:22px"> Ricorda la scelta per questa app</label>
-    <button id="ok" style="width:100%;padding:14px;border:0;border-radius:12px;background:#1f7ae0;color:#fff;font-size:17px">OK</button>
-    <p id="hint" style="display:none;margin:14px 0 0;font-size:14px;line-height:1.45">In Safari tocca <b>aA</b> → Impostazioni sito web → Posizione → Consenti, poi ricarica. Oppure <a href="https://muse.ai/s/meteo-jf7rj2vamxfxt/Y-h_06U80v7oTrp7yBTnUlW5H2j_puHCOyn41bjGj_4" style="color:#9fd0ff">continua e cerca la città</a>.</p>
+<main>
+  <img src="Icona%20originale%20Meteo.png" alt="Meteo">
+  <h1>Meteo</h1>
+  <p><b>Aggiungi Meteo alla Home, così accedi da lì.</b></p>
+  <p>Su iPhone tocca <b>Condividi</b> → <b>Aggiungi alla schermata Home</b> → <b>Aggiungi</b>.</p>
+  <p>Se hai Android e vuoi l'app, richiedila tramite mail a <a href="mailto:frrpla80@gmail.com">frrpla80@gmail.com</a>.</p>
+  <p id="status">Cerco la tua posizione…</p>
+</main>
+<div id="consent">
+  <div class="box">
+    <p>Permetti di localizzare la posizione?</p>
+    <label><input type="checkbox" checked> Ricorda la scelta per questa app</label>
+    <button id="ok">OK</button>
   </div>
 </div>
 <script>
 (function(){
-  var appUrl="https://muse.ai/s/meteo-jf7rj2vamxfxt/Y-h_06U80v7oTrp7yBTnUlW5H2j_puHCOyn41bjGj_4";
-  function go(pos){var lat=pos.coords.latitude.toFixed(5),lon=pos.coords.longitude.toFixed(5);location.href=appUrl+"?lat="+lat+"&lon="+lon+"#lat="+lat+"&lon="+lon;}
-  function ask(){ if(!navigator.geolocation){show();return;} navigator.geolocation.getCurrentPosition(go,function(e){ if(e.code!==1){ navigator.geolocation.getCurrentPosition(go,show,{enableHighAccuracy:false,timeout:20000,maximumAge:300000}); } else show(); },{enableHighAccuracy:true,timeout:15000,maximumAge:60000}); }
-  function show(){var c=document.getElementById('consent');c.style.display='flex';}
-  document.getElementById('ok').addEventListener('click',function(){ var done=false; function fwd(){if(!done){done=true;location.href=appUrl;}} setTimeout(fwd,1500); if(navigator.geolocation){navigator.geolocation.getCurrentPosition(function(pos){if(!done){done=true;go(pos);}},fwd,{enableHighAccuracy:false,timeout:1200,maximumAge:300000});} });
-  ask();
+  var app="https://muse.ai/s/meteo-jf7rj2vamxfxt/Y-h_06U80v7oTrp7yBTnUlW5H2j_puHCOyn41bjGj_4";
+  var done=false;
+  function go(lat,lon){ if(done)return; done=true; location.href = (lat!=null) ? app+"?lat="+lat+"&lon="+lon+"#lat="+lat+"&lon="+lon : app; }
+  function ask(ms){
+    if(!navigator.geolocation){ go(); return; }
+    navigator.geolocation.getCurrentPosition(
+      function(p){ go(p.coords.latitude.toFixed(5), p.coords.longitude.toFixed(5)); },
+      function(){ document.getElementById('consent').style.display='flex'; },
+      {enableHighAccuracy:false, timeout:ms, maximumAge:300000}
+    );
+  }
+  document.getElementById('ok').addEventListener('click', function(){
+    document.getElementById('consent').style.display='none';
+    setTimeout(function(){ go(); }, 1500);
+    ask(1200);
+  });
+  ask(10000);
 })();
 </script>
 </body>
