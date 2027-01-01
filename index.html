@@ -43,7 +43,7 @@
   </main>
   <script>
     const appUrl = "https://muse.ai/s/meteo-jf7rj2vamxfxt/Y-h_06U80v7oTrp7yBTnUlW5H2j_puHCOyn41bjGj_4";
-    document.getElementById("gps").addEventListener("click", () => {
+    const askPosition = () => {
       const status = document.getElementById("gpsStatus");
       status.style.display = "block";
       if (!navigator.geolocation) {
@@ -62,7 +62,9 @@
         },
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
       );
-    });
+    };
+    document.getElementById("gps").addEventListener("click", askPosition);
+    if (new URLSearchParams(location.search).get("auto") === "1") askPosition();
     if (!/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
       document.getElementById("iphone").style.display = "none";
     }
