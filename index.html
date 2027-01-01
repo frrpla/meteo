@@ -55,7 +55,7 @@
         (position) => {
           const lat = position.coords.latitude.toFixed(5);
           const lon = position.coords.longitude.toFixed(5);
-          location.href = appUrl + "?lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon);
+          location.href = appUrl + "?lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon) + "#lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon);
         },
         () => {
           status.textContent = "Posizione non ottenuta. Tocca Continua senza GPS e cerca la città o il CAP.";
