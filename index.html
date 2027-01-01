@@ -49,7 +49,7 @@ input[type=text]{flex:3;padding:12px;border-radius:12px;border:0;background:#f5f
 </style></head><body><div id="bg"></div><div id="root"></div>
 <script>
 "use strict";
-/* Meteo — di Paolo Ferrando. Meteo GitHub copia APK v7 Aggiungi a Home prima Guida */
+/* Meteo — di Paolo Ferrando. Meteo GitHub copia APK v8 ricerca in tutte le parole del nome */
 var $=function(s){return document.querySelector(s)},esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var LS={get:function(k,d){try{var v=localStorage.getItem("meteo-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem("meteo-"+k,JSON.stringify(v))}catch(e){}}};
 var FONT_SCALES=[0.8,1,1.25,1.5,1.8];
@@ -400,20 +400,49 @@ function loadWeather(place,kind){var gen=++S.gen;S.place=place;S.choices=[];S.er
    S.status=sources.length?kind+" · "+sources.length+" fonti/modelli":
     "Nessuna fonte meteo ha risposto. Controlla la connessione e riprova. Puoi riprovare con GPS o cercare la città.";
    render()})})}
+function norm(s){return(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+function scorePlace(c,q){var n=norm(c.name),w=n.split(" "),s=0;
+ if(n===q)s+=60;else if(w.indexOf(q)>=0)s+=85;
+ else if(w.some(function(x){return x.indexOf(q)===0}))s+=50;
+ else if(n.indexOf(q)>=0)s+=30;
+ if(c.country==="Italia"||c.cc==="it")s+=40;
+ if(c.region==="Liguria")s+=25;
+ if(/Imperia/.test(c.label||""))s+=15;
+ if(c.admin)s+=25;
+ if(c.pop)s+=Math.min(15,Math.log10(c.pop+1)*3);
+ return s}
 function search(q){q=(q||"").trim();if(q.length<2){S.status="Almeno 2 lettere";render();return}
- S.status=q+"…";S.choices=[];render();var isCap=/^\d{5}$/.test(q);
- var g=fetchT("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=6&language=it&format=json",10000)
+ S.status=q+"…";S.choices=[];render();var isCap=/^\d{5}$/.test(q),nq=norm(q);
+ var g=isCap?Promise.resolve([]):fetchT("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(q)+"&count=30&language=it&format=json",10000)
   .then(function(j){return(j.results||[]).map(function(r){return{name:r.name,
-   label:r.name+(r.admin1?", "+r.admin1:"")+(r.country?", "+r.country:""),lat:r.latitude,lon:r.longitude}})});
- var n=isCap?fetchT("https://nominatim.openstreetmap.org/search?postalcode="+q+"&country=Italia&format=json&limit=6&addressdetails=1",10000)
-  .then(function(j){return j.map(function(r){var a=r.address||{};
-   return{name:a.city||a.town||a.village||a.municipality||r.display_name.split(",")[0],label:r.display_name,lat:+r.lat,lon:+r.lon}})})
-  :Promise.resolve([]);
- Promise.allSettled([g,n]).then(function(res){var out=[],seen={};
+   label:r.name+(r.admin2?", "+r.admin2.replace(/^Provincia di /,""):"")+(r.admin1?", "+r.admin1:"")+(r.country?", "+r.country:""),
+   lat:r.latitude,lon:r.longitude,country:r.country,cc:(r.country_code||"").toLowerCase(),region:r.admin1,pop:r.population||0,
+   admin:/^PPL/.test(r.feature_code||"")}})});
+ function nom(url){return fetchT(url,10000).then(function(j){return j.filter(function(r){
+   return r.category==="place"||(r.category==="boundary"&&r.type==="administrative")}).map(function(r){var a=r.address||{};
+   var name=(/^\d{5}$/.test(r.name||"")?null:r.name)||a.city||a.town||a.village||a.municipality||r.display_name.split(",")[0];
+   return{name:name,label:r.display_name.replace(/, \d{5}/g,""),lat:+r.lat,lon:+r.lon,
+    country:a.country,cc:(a.country_code||"").toLowerCase(),region:a.state||a.region,
+    admin:r.type==="administrative"||/^(city|town)$/.test(r.type||"")}})})}
+ var n=isCap?nom("https://nominatim.openstreetmap.org/search?postalcode="+q+"&country=Italia&format=jsonv2&limit=6&addressdetails=1&accept-language=it")
+  :nom("https://nominatim.openstreetmap.org/search?q="+encodeURIComponent(q)+"&format=jsonv2&limit=10&addressdetails=1&accept-language=it")
+   .then(function(a){return new Promise(function(res){setTimeout(res,1100)}).then(function(){
+    return nom("https://nominatim.openstreetmap.org/search?q="+encodeURIComponent(q+", Imperia")+"&format=jsonv2&limit=10&addressdetails=1&accept-language=it")
+    .then(function(b){return a.concat(b)},function(){return a})})},function(){
+    return nom("https://nominatim.openstreetmap.org/search?q="+encodeURIComponent(q+", Imperia")+"&format=jsonv2&limit=10&addressdetails=1&accept-language=it")});
+ var ov=isCap?Promise.resolve([]):fetchT("https://overpass-api.de/api/interpreter?data="+encodeURIComponent('[out:json][timeout:15];area["ISO3166-1"="IT"][admin_level=2]->.it;relation(area.it)["boundary"="administrative"]["admin_level"="8"]["name"~"(^| )'+nq.replace(/ /g," ")+'( |$)",i];out center tags 40;'),15000)
+  .then(function(j){return(j.elements||[]).filter(function(e){return e.center&&e.tags&&e.tags.name}).map(function(e){
+   var la=e.center.lat,lo=e.center.lon,lig=la>43.6&&la<44.6&&lo>7.4&&lo<10.2,imp=lig&&lo<8.4&&la<44.35;
+   return{name:e.tags.name,label:e.tags.name+(imp?", Imperia, Liguria":lig?", Liguria":"")+", Italia",
+    lat:la,lon:lo,country:"Italia",cc:"it",region:lig?"Liguria":null,admin:true}})});
+ Promise.allSettled([g,n,ov]).then(function(res){var out=[],seen={};
   res.forEach(function(r){if(r.status==="fulfilled")r.value.forEach(function(c){
-   var k=c.name.toLowerCase()+"|"+c.lat.toFixed(2)+"|"+c.lon.toFixed(2);if(!seen[k]){seen[k]=1;out.push(c)}})});
+   if(!isCap&&norm(c.name).split(" ").indexOf(nq)<0&&norm(c.name).indexOf(nq)<0)return;
+   var k=norm(c.label||c.name);
+   if(!seen[k]){seen[k]=1;c.score=scorePlace(c,nq);out.push(c)}})});
+  out.sort(function(a,b){return b.score-a.score});
   if(!out.length){S.status="Nessun luogo trovato";render();return}
-  S.choices=out.slice(0,6);S.status="Scegli il luogo";render()})}
+  S.choices=out.slice(0,8);S.status="Scegli il luogo";render()})}
 function gpsOk(p){var lat=p.coords.latitude,lon=p.coords.longitude;
  loadWeather({name:"Posizione GPS",lat:lat,lon:lon},"Posizione GPS");
  fetchT("https://nominatim.openstreetmap.org/reverse?lat="+lat+"&lon="+lon+"&format=json&addressdetails=1",8000)
