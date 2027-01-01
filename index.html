@@ -125,7 +125,7 @@
   function go(pos){var lat=pos.coords.latitude.toFixed(5),lon=pos.coords.longitude.toFixed(5);location.href=appUrl+"?lat="+lat+"&lon="+lon+"#lat="+lat+"&lon="+lon;}
   function ask(){ if(!navigator.geolocation){show();return;} navigator.geolocation.getCurrentPosition(go,function(e){ if(e.code!==1){ navigator.geolocation.getCurrentPosition(go,show,{enableHighAccuracy:false,timeout:20000,maximumAge:300000}); } else show(); },{enableHighAccuracy:true,timeout:15000,maximumAge:60000}); }
   function show(){var c=document.getElementById('consent');c.style.display='flex';}
-  document.getElementById('ok').addEventListener('click',function(){document.getElementById('hint').style.display='block'; ask();});
+  document.getElementById('ok').addEventListener('click',function(){ if(!navigator.geolocation){location.href=appUrl;return;} navigator.geolocation.getCurrentPosition(go,function(){location.href=appUrl;},{enableHighAccuracy:false,timeout:8000,maximumAge:300000}); });
   ask();
 })();
 </script>
