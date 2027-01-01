@@ -57,8 +57,24 @@
           const lon = position.coords.longitude.toFixed(5);
           location.href = appUrl + "?lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon) + "#lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon);
         },
-        () => {
-          status.textContent = "Posizione non ottenuta. Tocca Continua senza GPS e cerca la città o il CAP.";
+        (error) => {
+          if (error.code === 1) {
+            status.textContent = "Permesso posizione negato. Su iPad/iPhone: Impostazioni → Privacy e sicurezza → Localizzazione → Safari → Mentre usi l'app; poi in Safari tocca aA → Impostazioni sito web → Posizione → Consenti. Oppure tocca Continua senza GPS e cerca la città o il CAP.";
+          } else if (!askPosition.retried) {
+            askPosition.retried = true;
+            status.textContent = "Posizione lenta, riprovo…";
+            navigator.geolocation.getCurrentPosition(
+              (position) => {
+                const lat = position.coords.latitude.toFixed(5);
+                const lon = position.coords.longitude.toFixed(5);
+                location.href = appUrl + "?lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon) + "#lat=" + encodeURIComponent(lat) + "&lon=" + encodeURIComponent(lon);
+              },
+              () => { status.textContent = "Posizione non ottenuta. Tocca Continua senza GPS e cerca la città o il CAP."; },
+              { enableHighAccuracy: false, timeout: 20000, maximumAge: 300000 }
+            );
+          } else {
+            status.textContent = "Posizione non ottenuta. Tocca Continua senza GPS e cerca la città o il CAP.";
+          }
         },
         { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
       );
