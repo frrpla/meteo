@@ -27,7 +27,7 @@
   </style>
 </head>
 <body>
-  <main>
+  <main id="main" style="display:none">
     <img src="Icona%20originale%20Meteo.png" alt="Icona Meteo">
     <h1>Meteo</h1>
     <p><strong>Aggiungi Meteo alla Home, così accedi da lì.</strong></p>
@@ -111,5 +111,23 @@
       }
     });
   </script>
+<div id="consent" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;padding:20px;z-index:10">
+  <div style="background:#12325e;color:#fff;border-radius:16px;padding:20px;max-width:340px;width:100%;font-family:-apple-system,system-ui,sans-serif">
+    <p style="margin:0 0 14px;font-size:17px">Permetti di localizzare la posizione?</p>
+    <label style="display:flex;gap:10px;align-items:center;margin:0 0 16px;font-size:15px"><input type="checkbox" id="remember" checked style="width:22px;height:22px"> Ricorda la scelta per questa app</label>
+    <button id="ok" style="width:100%;padding:14px;border:0;border-radius:12px;background:#1f7ae0;color:#fff;font-size:17px">OK</button>
+    <p id="hint" style="display:none;margin:14px 0 0;font-size:14px;line-height:1.45">In Safari tocca <b>aA</b> → Impostazioni sito web → Posizione → Consenti, poi ricarica. Oppure <a href="https://muse.ai/s/meteo-jf7rj2vamxfxt/Y-h_06U80v7oTrp7yBTnUlW5H2j_puHCOyn41bjGj_4" style="color:#9fd0ff">continua e cerca la città</a>.</p>
+  </div>
+</div>
+<script>
+(function(){
+  var appUrl="https://muse.ai/s/meteo-jf7rj2vamxfxt/Y-h_06U80v7oTrp7yBTnUlW5H2j_puHCOyn41bjGj_4";
+  function go(pos){var lat=pos.coords.latitude.toFixed(5),lon=pos.coords.longitude.toFixed(5);location.href=appUrl+"?lat="+lat+"&lon="+lon+"#lat="+lat+"&lon="+lon;}
+  function ask(){ if(!navigator.geolocation){show();return;} navigator.geolocation.getCurrentPosition(go,function(e){ if(e.code!==1){ navigator.geolocation.getCurrentPosition(go,show,{enableHighAccuracy:false,timeout:20000,maximumAge:300000}); } else show(); },{enableHighAccuracy:true,timeout:15000,maximumAge:60000}); }
+  function show(){var c=document.getElementById('consent');c.style.display='flex';}
+  document.getElementById('ok').addEventListener('click',function(){document.getElementById('hint').style.display='block'; ask();});
+  ask();
+})();
+</script>
 </body>
 </html>
