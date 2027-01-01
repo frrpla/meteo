@@ -49,12 +49,15 @@ input[type=text]{flex:3;padding:12px;border-radius:12px;border:0;background:#f5f
 </style></head><body><div id="bg"></div><div id="root"></div>
 <script>
 "use strict";
-/* Meteo — di Paolo Ferrando. Meteo GitHub copia APK v6 Guida senza frase reset */
+/* Meteo — di Paolo Ferrando. Meteo GitHub copia APK v7 Aggiungi a Home prima Guida */
 var $=function(s){return document.querySelector(s)},esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var LS={get:function(k,d){try{var v=localStorage.getItem("meteo-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem("meteo-"+k,JSON.stringify(v))}catch(e){}}};
 var FONT_SCALES=[0.8,1,1.25,1.5,1.8];
 function normMode(m){if(m==="grafica")return"grafica_fissa";return["testo","grafica_fissa","grafica_dinamica"].indexOf(m)>-1?m:null}
 var S={mode:normMode(LS.get("mode",null)),fsi:Math.max(0,Math.min(4,LS.get("fsi",1))),place:null,sources:[],times:[],wave:null,tab:"ora",hour:0,day:0,srcDay:0,srcOpen:false,radar:null,frame:2,sat:0,timers:[],status:"Inserisci un luogo oppure tocca GPS",choices:[],errors:[],gen:0,ctls:[],playing:false,satPlaying:false,radarInfo:"",move:""};
+var deferredInstall=null,screenState="app";
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;if(screenState==="home")showHome()});
+window.addEventListener("appinstalled",function(){deferredInstall=null});
 var MODELS=[["ECMWF IFS (Europa)",1.30,["ecmwf_ifs025","ecmwf_ifs_025","ecmwf_ifs_hres_9km"]],["DWD ICON (Germania)",1.20,["icon_seamless","dwd_icon_seamless"]],["ItaliaMeteo ARPAE ICON-2I",1.25,["italia_meteo_arpae_icon_2i","italiameteo_arpae_icon_2i"]],["NOAA GFS (USA)",1.00,["gfs_seamless","ncep_gfs_seamless"]],["Meteo-France ARPEGE/AROME",0.90,["meteofrance_seamless"]],["AROME (Météo-France HD)",1.15,["meteofrance_arome_france_hd","meteofrance_arome_france"]],["UK Met Office",1.00,["ukmo_seamless","uk_met_office_seamless"]],["JMA (Giappone)",0.80,["jma_seamless"]],["GEM (Canada)",0.80,["gem_seamless"]]];
 function catFrom(code,precip,cloud){if(code!=null){code=+code;if([95,96,99].indexOf(code)>-1)return"temporale";if([71,73,75,77,85,86].indexOf(code)>-1)return"neve";if([65,67,82].indexOf(code)>-1)return"pioggia forte";if([51,53,55,56,57,61,63,66,80,81].indexOf(code)>-1)return"pioggia";if(code===45||code===48)return"nebbia";if(code===3)return"nuvoloso";if(code===1||code===2)return"poco nuvoloso";if(code===0)return"sereno"}
  if(precip!=null&&precip>1)return"pioggia forte";if(precip!=null&&precip>0.1)return"pioggia";
@@ -331,7 +334,7 @@ function startMap(){drawSat();
  document.querySelectorAll("[data-sat]").forEach(function(b){b.onclick=function(){stopTimers();S.sat=+b.dataset.sat;render()}});
  ["radar","sat"].forEach(function(id){var el=document.getElementById(id);
   if(el)el.onclick=function(){el.classList.toggle("full");drawRadar();drawSat()}})}
-function render(){stopTimers();document.body.className="";document.documentElement.style.setProperty("--fs",FONT_SCALES[S.fsi]);bgHTML();
+function render(){screenState="app";stopTimers();document.body.className="";document.documentElement.style.setProperty("--fs",FONT_SCALES[S.fsi]);bgHTML();
  var cons=S.place?consensus24():[];
  var h="<div id=app><header><button class=ghost id=amin>A-</button><h1>Meteo</h1><button class=ghost id=guide>? Guida</button><button class=ghost id=aplus>A+</button></header>"+
  "<form id=search class=row><input type=text id=q placeholder='Città o CAP' autocomplete=off><button type=submit>Cerca</button><button type=button id=gps>GPS</button></form>";
@@ -469,7 +472,7 @@ function bind(){var f=$("#search");if(f)f.onsubmit=function(e){e.preventDefault(
  if(sp)sp.onclick=function(){S.srcDay=Math.min(6,S.srcDay+1);render()};
  var sd=$("#srcdetail");if(sd)sd.onclick=function(){S.srcOpen=!S.srcOpen;render()}}
 var GUIDE_TEXT="Benvenuto in Meteo\n\nMeteo — di Paolo Ferrando\nContatto: frrpla80@gmail.com\nVersione 1.4.6\n\nCHE COSA FA QUESTA APP\nMeteo non si fida di una sola previsione. Confronta 10 fonti, cioè 10 modelli meteo diversi: ECMWF, DWD ICON, ItaliaMeteo ARPAE, NOAA GFS, Météo-France, AROME, UK Met Office, JMA, GEM e MET Norway/Yr. Poi ti mostra due risultati insieme: la moda e il risultato pesato.\n\nLA MODA\nLa moda è il tipo di meteo detto dal maggior numero di fonti. Per esempio, se 6 fonti su 10 dicono «pioggia», la moda è pioggia. È un conteggio semplice: ogni fonte vale uno.\n\nIL RISULTATO PESATO\nIl risultato pesato dà più peso ai modelli ritenuti più affidabili per la nostra zona. Mostra il tipo di meteo più probabile con la sua percentuale, la temperatura e la pioggia previste. Per temperatura e pioggia usa una media pesata tagliata: scarta il valore più basso e quello più alto, così un singolo modello estremo non rovina il risultato.\n\nCOME LEGGERE I DUE RISULTATI\nSe moda e risultato pesato coincidono, la previsione è più solida. Se differiscono, le fonti sono divise: usa la previsione con più cautela. L'app te lo dice in chiaro sotto i due risultati.\n\nACCORDO TRA LE FONTI\nL'accordo dice quanto le fonti sono d'accordo tra loro: alto, medio o basso, con la percentuale. Accordo alto significa che quasi tutte le fonti dicono la stessa cosa. Non è una garanzia: anche con accordo alto il meteo può cambiare.\n\nPROBABILITÀ DI PIOGGIA E MILLIMETRI\nLa probabilità di pioggia dice quanto è probabile che piova in quell'ora. I millimetri (mm) dicono quanta pioggia è prevista: 0,0 mm significa pioggia assente o quasi. Pochi millimetri sono pioggia debole; molti millimetri in un'ora sono pioggia forte.\n\nLE SCHEDE\nOgni scheda ha la sua scelta e non cambia le altre.\n- Ora: il meteo di adesso, senza selettore. Qui trovi anche moda, risultato pesato, vento e, se c'è il mare, l'onda in alto vicino ai dati principali.\n- Cartina: sopra il radar pioggia, sotto il satellite delle nuvole.\n- 24 ore: scegli l'ora con il menu e i tasti meno e più.\n- 7 giorni: vai avanti giorno per giorno con i tasti meno e più.\n- Fonti: per il giorno scelto, che cosa prevede ciascuna fonte.\nSe il luogo ha il mare, in Ora, 24 ore, 7 giorni e Fonti trovi l'onda in alto, con il suo simbolo. Nella Cartina l'onda non compare: così la cartina resta libera, grande e dinamica.\n\nCARTINA RADAR E SCALA DEI COLORI\nLa cartina in alto è il radar pioggia (stima da +1h a +8h): i colori indicano la pioggia, non le nuvole. Mostra la pioggia osservata dal radar nelle ultime due ore e adesso. Quando apri la Cartina, il radar parte da solo e vedi la pioggia spostarsi nel tempo, da -2 ore a +8 ore; con Play lo fermi o lo fai ripartire e con i tasti delle ore scegli un momento preciso. Sotto la cartina, la scala dei colori va da pioggia debole a pioggia forte, con gli stessi colori disegnati sull'immagine. Se in quella zona e in quell'ora il radar non rileva pioggia, l'app scrive chiaramente «Nessuna pioggia rilevata dal radar in questa zona/ora»: non è un'immagine sbagliata, è che lì non sta piovendo. La freccia e la scritta sotto dicono da dove arriva la pioggia e verso dove si muove. Tocca la cartina per ingrandirla a tutto schermo; tocca Indietro per tornare.\n\nSATELLITE\nSotto il radar pioggia trovi il satellite nuvole (stima da +1h a +4h): immagine Meteosat (servizio EUMETView di EUMETSAT) centrata sul luogo che hai cercato, con un segno rosso al centro. «Adesso» è l'immagine reale delle nuvole; da +1h a +4h le nuvole sono spostate secondo il vento previsto, quindi è una stima. Le nuvole sono colorate sopra l'immagine secondo la quantità: azzurro poche, verde e giallo moderate, arancio e rosso molte, come nella scala di raffronto sotto l'immagine. Quando apri la Cartina, anche il satellite parte da solo; con Play lo fermi o lo fai ripartire e con i tasti Adesso, +1h, +2h, +3h e +4h vedi le nuvole spostarsi. Se il servizio satellite non risponde, l'app lo dichiara e il resto continua a funzionare. Le immagini radar e satellite stanno subito sotto i tasti delle ore, con didascalia e scala subito sotto: se un'immagine non è ancora caricata, al suo posto trovi un messaggio chiaro, mai uno spazio vuoto.\n\nAROME\nAROME è il modello di Météo-France ad alta risoluzione, lo stesso mostrato da Windy. Vede i dettagli locali meglio degli altri, ma arriva solo a circa due giorni e copre la Francia e i dintorni, Liguria compresa. Oltre i due giorni, o fuori dalla sua zona, nella scheda Fonti risulta senza dato per quel giorno e le altre fonti continuano a funzionare.\n\nONDA\nNelle schede Ora, 24 ore, 7 giorni e Fonti, per i luoghi sul mare, l'onda sta in alto, vicino a temperatura, vento e pioggia, e si riconosce dal simbolo delle onde del mare: una tripla linea ondulata azzurra, prima della scritta Onda. Accanto trovi l'altezza dell'onda in metri. La direzione da cui arriva, con i gradi e il punto cardinale (per esempio sud-ovest), ha una sua freccia dritta verde-acqua con punta piena, diversa dalla freccia azzurra del vento: così le due direzioni non si confondono. Trovi anche il periodo e l'orario del dato. Il dato viene da Open-Meteo Marine. Per i luoghi interni, senza mare, l'onda non compare affatto e non lascia spazio vuoto: l'app non inventa dati.\n\nVENTO\nIl vento è indicato con la velocità in chilometri all'ora e la direzione da cui arriva: «vento da nord» significa che soffia da nord verso sud. La freccia del vento è dritta e azzurra; quella dell'onda è dritta e verde-acqua.\n\nCERCARE UN LUOGO E GPS\nPuoi scrivere il nome di una città o il CAP e toccare Cerca, oppure toccare GPS per usare la tua posizione, con il tuo permesso. Le coordinate servono solo per chiedere meteo, radar, satellite e onda di quel luogo. Il nome del luogo, scritto in rosso, scorre insieme al contenuto di ogni scheda. Se non vuoi usare la posizione, cerca il luogo per nome. Su iPhone, se il GPS risulta negato: Impostazioni → Privacy e sicurezza → Localizzazione → Siti web Safari → «Durante l'uso»; poi ricarica la pagina e tocca GPS.\n\nLE TRE MODALITÀ\nPuoi usare Meteo in tre modalità, con gli stessi dati:\n- Testo: le previsioni scritte, semplici da leggere.\n- Grafica fissa: icone e schede, con sfondo blu notte fisso.\n- Grafica dinamica: come la grafica fissa, ma lo sfondo è animato e si muove secondo il meteo di adesso: pioggia che cade, nuvole che scorrono, neve, nebbia, sole o stelle.\nPer cambiare modalità, apri la Guida in alto e usa i pulsanti in cima: la scelta resta salvata.\n\nBATTERIA, PRIVACY E CACHE\nQuando usi l'app, l'animazione della Grafica dinamica si vede bene. Quando l'app va in background o in pausa, invece, non consuma nulla: niente animazione, niente GPS, niente rete e nessun aggiornamento dei dati.\n\nDIMENSIONE DEL CARATTERE\nCon i tasti A− e A+ riduci o ingrandisci scritte e tasti. La scelta resta salvata.\n\nPuoi riaprire questa guida quando vuoi con il pulsante Guida in alto.";
-function showGuide(){document.body.className="";document.documentElement.style.setProperty("--fs",FONT_SCALES[S.fsi]);bgHTML();
+function showGuide(){screenState="guide";document.body.className="";document.documentElement.style.setProperty("--fs",FONT_SCALES[S.fsi]);bgHTML();
  $("#root").innerHTML="<div id=app><h1 class=center style='color:#ebbd61'>Guida a Meteo</h1>"+
  "<div class=section>Cambia modalità</div><div class=moderow>"+
  [["testo","Testo"],["grafica_fissa","Grafica fissa"],["grafica_dinamica","Grafica dinamica"]].map(function(m){
@@ -482,8 +485,8 @@ function showGuide(){document.body.className="";document.documentElement.style.s
  "<button id=ok style='width:100%'>Ho capito</button></div>";
  document.querySelectorAll("[data-mode]").forEach(function(b){b.onclick=function(){
   S.mode=b.dataset.mode;LS.set("mode",S.mode);showGuide()}});
- $("#ok").onclick=function(){LS.set("guideRead",$("#read").checked);render()}}
-function showModeChoice(){document.body.className="";bgHTML();
+ $("#ok").onclick=function(){LS.set("guideRead",$("#read").checked);if(!S.mode)showModeChoice();else render()}}
+function showModeChoice(){screenState="mode";document.body.className="";bgHTML();
  $("#root").innerHTML="<div class=screen><h1>Scegli la modalità</h1>"+
  "<p>Come vuoi usare Meteo?<br>I dati meteo sono gli stessi: cambia solo come li vedi. Potrai cambiare quando vuoi dalla Guida in alto.</p>"+
  [["testo","Modalità Testo<br>previsioni scritte"],["grafica_fissa","Grafica fissa<br>icone e schede, sfondo blu notte"],
@@ -491,17 +494,23 @@ function showModeChoice(){document.body.className="";bgHTML();
   return "<button class=modebtn data-mode="+m[0]+">"+m[1]+"</button>"}).join("")+"</div>";
  document.querySelectorAll("[data-mode]").forEach(function(b){b.onclick=function(){
   S.mode=b.dataset.mode;LS.set("mode",S.mode);
-  if(LS.get("guideRead",false))render();else showGuide()}})}
-function showHome(){document.body.className="";bgHTML();
- $("#root").innerHTML="<div class=screen><img src='Icona%20originale%20Meteo.png' alt=Meteo><h1>Meteo</h1>"+
- "<p><b>Aggiungi Meteo alla Home, così accedi da lì.</b></p>"+
- "<p>1. Tocca i <b>3 trattini</b> sotto<br>2. Tocca <b>Condividi</b><br>3. Tocca <b>Aggiungi a Home</b><br>4. Tocca <b>Aggiungi</b></p>"+
- "<p class='small muted'>Se hai Android e vuoi l'app, richiedila tramite mail a <a href='mailto:frrpla80@gmail.com'>frrpla80@gmail.com</a>.</p>"+
- "<p><a href='#' id=cont>Ho già aggiunto, continua</a></p>"+
- "<p class='small muted'>© Meteo — di Paolo Ferrando. Tutti i diritti riservati.</p></div>";
- $("#cont").onclick=function(e){e.preventDefault();LS.set("homeSeen",true);
-  if(!S.mode)showModeChoice();else if(LS.get("guideRead",false))render();else showGuide()}}
-function showSafari(){document.body.className="";bgHTML();var link="https://frrpla.github.io/meteo/";/* Meteo WhatsApp Home v4 */
+  render()}})}
+function showHome(){screenState="home";document.body.className="";bgHTML();
+ var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+ $("#root").innerHTML="<div class=screen style='padding:10px 16px;min-height:100svh'><img src='Icona%20originale%20Meteo.png' alt=Meteo style='width:56px;height:56px'><h1 style='margin:4px 0'>Meteo</h1>"+
+ "<p style='margin:3px 0'><b>Aggiungi Meteo alla Home, così accedi da lì.</b></p>"+
+ (deferredInstall?"<p style='margin:8px 0'><button id=install style='width:100%;padding:15px'>Aggiungi a Home</button></p><p class='small muted' id=installmsg style='margin:2px 0;min-height:1.2em'></p>":"")+
+ (ios?"<p style='margin:5px 0;text-align:left'>1. Tocca i <b>3 trattini</b> sotto<br>2. Tocca <b>Condividi</b><br>3. Tocca <b>Aggiungi a Home</b><br>4. Tocca <b>Aggiungi</b></p>"+
+ "<p class='small muted' style='margin:4px 0'>Su iPhone Safari non esiste un tasto automatico per aggiungerla alla Home: servono questi 4 passaggi.</p>"
+ :"<p style='margin:5px 0'>Tocca <b>Aggiungi a Home</b> qui sopra, se il browser lo offre; altrimenti usa il menu del browser: <b>Aggiungi a schermata Home</b> o <b>Installa app</b>.</p>")+
+ "<p class='small muted' style='margin:4px 0'>Se hai Android e vuoi l'app, richiedila tramite mail a <a href='mailto:frrpla80@gmail.com'>frrpla80@gmail.com</a>.</p>"+
+ "<p style='margin:6px 0'><a href='#' id=cont>Ho già aggiunto, continua</a></p>"+
+ "<p class='small muted' style='margin:2px 0'>© Meteo — di Paolo Ferrando. Tutti i diritti riservati.</p></div>";
+ var ib=$("#install");
+ if(ib)ib.onclick=function(){if(!deferredInstall)return;var ev=deferredInstall;deferredInstall=null;ev.prompt();
+  ev.userChoice.then(function(c){var m=$("#installmsg");if(m)m.textContent=c&&c.outcome==="accepted"?"Aggiunta alla Home ✓":"Non aggiunta: puoi riprovare dal menu del browser.";ib.style.display="none"})};
+ $("#cont").onclick=function(e){e.preventDefault();showGuide()}}
+function showSafari(){screenState="safari";document.body.className="";bgHTML();var link="https://frrpla.github.io/meteo/";/* Meteo WhatsApp Home v4 */
  $("#root").innerHTML="<div class=screen style='padding:10px 16px'><img src='Icona%20originale%20Meteo.png' alt=Meteo style='width:56px;height:56px'><h1 style='margin:4px 0'>Meteo</h1>"+
  "<p style='margin:3px 0'><b>Salva l'icona Meteo sulla Home</b></p>"+
  "<p style='margin:5px 0;text-align:left'>1. Tocca i <b>tre puntini in alto a destra</b> nella finestra WhatsApp<br>"+
@@ -524,22 +533,19 @@ function showSafari(){document.body.className="";bgHTML();var link="https://frrp
    if(done)ok();else manual()};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(ok,legacy);
   else legacy()};
- $("#cont").onclick=function(e){e.preventDefault();
-  if(!S.mode)showModeChoice();else if(LS.get("guideRead",false))render();else showGuide()}}
+ $("#cont").onclick=function(e){e.preventDefault();showGuide()}}
 function resetBackground(){stopTimers();S.gen++;S.ctls.forEach(function(c){try{c.abort()}catch(e){}});S.ctls=[];
  S.place=null;S.sources=[];S.times=[];S.wave=null;S.choices=[];S.errors=[];S.radar=null;S.frame=2;S.sat=0;
  S.hour=0;S.day=0;S.srcDay=0;S.srcOpen=false;S.tab="ora";S.status="Inserisci un luogo oppure tocca GPS";
  document.body.classList.add("paused")}
 document.addEventListener("visibilitychange",function(){
  if(document.hidden)resetBackground();
- else{document.body.classList.remove("paused");if(S.mode)render()}});
+ else{document.body.classList.remove("paused");if(screenState==="app"&&S.mode)render()}});
 window.addEventListener("pagehide",resetBackground);
 (function init(){var ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
  var standalone=window.navigator.standalone||window.matchMedia("(display-mode: standalone)").matches;
  var inApp=/WhatsApp|FBAN|FBAV|Instagram/.test(ua)||(ios&&!/Safari/.test(ua)&&!/CriOS|FxiOS/.test(ua));
- if(ios&&inApp&&!standalone){showSafari();return}
- if(ios&&!standalone&&!LS.get("homeSeen",false)){showHome();return}
- if(!S.mode){showModeChoice();return}
- if(!LS.get("guideRead",false)){showGuide();return}
- render()})();
+ if(standalone){if(!LS.get("guideRead",false)){showGuide();return}if(!S.mode){showModeChoice();return}render();return}
+ if(ios&&inApp){showSafari();return}
+ showHome()})();
 </script></body></html>
